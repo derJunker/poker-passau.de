@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="de" class="js-loading">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Poker spielen in Passau · All-Inn Pokerrunde</title>
+  <meta name="description" content="Du willst in Passau Poker spielen? All-Inn ist eine private Pokerrunde: kostenlos, ohne Geldeinsatz, Anfänger bis Profi willkommen. Schreib uns!">
+  <link rel="canonical" href="https://poker-passau.de/">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="All-Inn Passau">
+  <meta property="og:title" content="Poker spielen in Passau · All-Inn Pokerrunde">
+  <meta property="og:description" content="Private Pokerrunde in Passau: kostenlos, ohne Geldeinsatz, Anfänger bis Profi willkommen.">
+  <meta property="og:url" content="https://poker-passau.de/">
+  <meta property="og:image" content="https://poker-passau.de/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Roter Pokerchip neben dem Schriftzug All-Inn, darunter Poker in Passau">
+  <meta name="twitter:card" content="summary_large_image">
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": "https://poker-passau.de/#website",
+        "url": "https://poker-passau.de/",
+        "name": "All-Inn Passau",
+        "alternateName": ["All-Inn", "Poker Passau"],
+        "inLanguage": "de-DE",
+        "publisher": { "@id": "https://poker-passau.de/#org" }
+      },
+      {
+        "@type": "Organization",
+        "@id": "https://poker-passau.de/#org",
+        "name": "All-Inn Passau",
+        "alternateName": "All-Inn",
+        "url": "https://poker-passau.de/",
+        "email": "hallo@poker-passau.de",
+        "description": "Private Pokerrunde in Passau. Kostenlos, ohne Geldeinsatz, Anfänger bis Profi willkommen.",
+        "areaServed": { "@type": "City", "name": "Passau" },
+        "knowsAbout": "Poker"
+      }
+    ]
+  }
+  </script>
+  <meta name="theme-color" content="#0b0a09">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/InterTight-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three/build/three.module.js",
+        "three/addons/": "./vendor/three/examples/jsm/",
+        "gsap": "./vendor/gsap/index.js",
+        "gsap/": "./vendor/gsap/",
+        "lenis": "./vendor/lenis/dist/lenis.mjs"
+      }
+    }
+  </script>
+  <script type="module" src="js/main.js"></script>
+  <script>setTimeout(() => document.documentElement.classList.remove('js-loading'), 4000);</script>
+  <noscript><style>.js-loading [data-intro], .js-loading .hero-title { opacity: 1; }</style></noscript>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="spade" viewBox="-1 -1 2 2">
+      <path d="M0 -1C.28 -.6 .95 -.32 .95 .14C.95 .52 .5 .7 .14 .44Q.2 .82 .46 1L-.46 1Q-.2 .82 -.14 .44C-.5 .7 -.95 .52 -.95 .14C-.95 -.32 -.28 -.6 0 -1Z"/>
+    </symbol>
+  </svg>
+
+  <div class="bg" aria-hidden="true"></div>
+  <div class="glow" aria-hidden="true"></div>
+  <canvas id="gl" aria-hidden="true"></canvas>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="#top" aria-label="All-Inn Passau, zum Seitenanfang">
+      <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+        <defs><clipPath id="logo-clip"><circle cx="16" cy="16" r="15.5"/></clipPath></defs>
+        <circle cx="16" cy="16" r="15.5" fill="#c8141f"/>
+        <g fill="#f1ebdf" clip-path="url(#logo-clip)">
+          <rect x="28" y="14" width="5" height="4" transform="rotate(22.5 16 16)"/>
+          <rect x="28" y="14" width="5" height="4" transform="rotate(67.5 16 16)"/>
+          <rect x="28" y="14" width="5" height="4" transform="rotate(112.5 16 16)"/>
+          <rect x="28" y="14" width="5" height="4" transform="rotate(157.5 16 16)"/>
+          <rect x="28" y="14" width="5" height="4" transform="rotate(202.5 16 16)"/>
+          <rect x="28" y="14" width="5" height="4" transform="rotate(247.5 16 16)"/>
+          <rect x="28" y="14" width="5" height="4" transform="rotate(292.5 16 16)"/>
+          <rect x="28" y="14" width="5" height="4" transform="rotate(337.5 16 16)"/>
+        </g>
+        <circle cx="16" cy="16" r="10.7" fill="none" stroke="#f1ebdf" stroke-width=".8"/>
+        <circle cx="16" cy="16" r="9.6" fill="#9a0f18"/>
+        <use href="#spade" x="12.6" y="12.6" width="6.8" height="6.8" fill="#f1ebdf"/>
+      </svg>
+      <span>All-Inn Passau</span>
+    </a>
+    <nav aria-label="Hauptnavigation">
+      <ul>
+        <li><a href="#wir">Über uns</a></li>
+        <li><a href="#spielabende">Spielabende</a></li>
+        <li><a class="pill" href="#mitmachen">Mitspielen</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="inhalt" tabindex="-1">
+    <section class="hero" id="top" aria-labelledby="titel">
+      <h1 class="hero-title" id="titel" aria-label="All-Inn, Poker in Passau">
+        <span class="line name"><span class="w1">All</span><span class="dash">-</span><span class="w2">In<span class="extra-n">n</span></span></span>
+        <span class="line city">Poker in Passau</span>
+      </h1>
+      <div class="hero-foot front">
+        <div class="scroll-hint" data-intro aria-hidden="true"><span>Scrollen</span><i></i></div>
+        <p class="hero-next" data-intro><a href="#mitmachen" aria-label="In die WhatsApp-Gruppe: zum Abschnitt Mitspielen">In die WhatsApp-Gruppe <span aria-hidden="true">→</span></a></p>
+      </div>
+    </section>
+
+    <section class="split" id="wir" aria-labelledby="wir-titel">
+      <div class="copy front">
+        <h2 id="wir-titel" data-reveal="words">Wir haben einfach Lust auf Poker.</h2>
+        <p data-reveal>All-Inn ist kein Verein, sondern eine Gruppe von Leuten aus Passau, die gern zusammen Poker spielen. Wir treffen uns regelmäßig und verabreden uns in unserer WhatsApp-Gruppe.</p>
+        <p data-reveal>Willkommen ist jeder, vom Anfänger bis zum Profi. Wir wollen mehr über Poker lernen und haben vor allem Spaß am Spielen. Wenn du in Passau Leute zum Pokern suchst, bist du bei uns richtig.</p>
+      </div>
+    </section>
+
+    <section class="marquee" aria-hidden="true">
+      <div class="marquee-rows back" data-dof>
+        <div class="marquee-track big">
+          <span>All-Inn</span><svg><use href="#spade"/></svg><span class="solid">All-Inn</span><svg><use href="#spade"/></svg><span>All-Inn</span><svg><use href="#spade"/></svg><span class="solid">All-Inn</span>
+        </div>
+        <div class="marquee-track small">Check · Bet · Call · Raise · Fold · Check · Bet · Call · Raise · Fold · Check · Bet · Call</div>
+      </div>
+    </section>
+
+    <section class="split right" id="spielabende" aria-labelledby="spielabende-titel">
+      <div class="copy front">
+        <h2 id="spielabende-titel" data-reveal="words">Gespielt wird, wenn es passt.</h2>
+        <p data-reveal>Feste Termine gibt es nicht. Die Pokerabende machen wir ein bis zwei Wochen vorher in der Gruppe aus, und auch der Ort in Passau wird jedes Mal spontan festgelegt.</p>
+        <p data-reveal>Wer mitspielen will, schreibt uns kurz und kommt in die WhatsApp-Gruppe.</p>
+        <div data-reveal><a class="btn" href="mailto:hallo@poker-passau.de?subject=WhatsApp-Gruppe" aria-label="In die WhatsApp-Gruppe: E-Mail an hallo@poker-passau.de">In die WhatsApp-Gruppe <span aria-hidden="true">→</span></a></div>
+      </div>
+    </section>
+
+    <section class="split faq" id="faq" aria-labelledby="faq-titel">
+      <div class="copy front">
+        <h2 id="faq-titel" data-reveal="words">Kurz gefragt.</h2>
+        <div class="faq-item" data-reveal>
+          <h3>Was kostet das?</h3>
+          <p>Nichts. Snacks sind aber immer willkommen.</p>
+        </div>
+        <div class="faq-item" data-reveal>
+          <h3>Ich kann kaum Poker. Passt das trotzdem?</h3>
+          <p>Klar. Bei uns spielen Anfänger und Fortgeschrittene zusammen, das ist ein ziemlich wilder Mix. Jeder ist willkommen.</p>
+        </div>
+        <div class="faq-item" data-reveal>
+          <h3>Wo spielt ihr?</h3>
+          <p>Das entscheiden wir spontan. Manchmal haben wir einen Raum, sonst geht's in eine Bar oder zu jemandem nach Hause.</p>
+        </div>
+        <div class="faq-item" data-reveal>
+          <h3>Wie oft trefft ihr euch?</h3>
+          <p>Ungefähr alle 2-4 Wochen. Wie oft genau, hängt davon ab, wie viele wann Zeit haben.</p>
+        </div>
+        <div class="faq-item" data-reveal>
+          <h3>Spielt ihr um Geld?</h3>
+          <p>Nein. Wir spielen nur mit Spielchips, zu gewinnen gibt es nichts.</p>
+        </div>
+        <div class="faq-item" data-reveal>
+          <h3>Wie komme ich dazu?</h3>
+          <p>Schreib uns kurz an <a href="mailto:hallo@poker-passau.de?subject=WhatsApp-Gruppe">hallo@poker-passau.de</a>, dann kommst du in die WhatsApp-Gruppe.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="join" id="mitmachen" aria-labelledby="mitmachen-titel">
+      <div class="join-copy front">
+        <h2 id="mitmachen-titel">Setz dich dazu.</h2>
+        <p data-final>Mitspielen ist kostenlos, wir pokern ohne Geldeinsatz. Bring gern ein paar Snacks mit.</p>
+        <div data-final><a class="btn primary" href="mailto:hallo@poker-passau.de?subject=WhatsApp-Gruppe" aria-label="Schreib uns: E-Mail an hallo@poker-passau.de">Schreib uns <span aria-hidden="true">→</span></a></div>
+      </div>
+      <div class="pad" aria-hidden="true"></div>
+      <footer class="footer front" id="kontakt">
+        <p class="footer-mark"><span>All-Inn</span> <span class="m2">Passau</span></p>
+        <div class="footer-info">
+          <div>
+            <h3>Spielort</h3>
+            <p>Wechselnd in Passau,<br>wird vorher ausgemacht</p>
+          </div>
+          <div>
+            <h3>Kontakt</h3>
+            <p><a href="mailto:hallo@poker-passau.de">hallo@poker-passau.de</a></p>
+          </div>
+          <div>
+            <h3>Spielabende</h3>
+            <p>Regelmäßig, Termin<br>über die WhatsApp-Gruppe</p>
+          </div>
+          <div class="legal">
+            <p>© 2026 All-Inn Passau</p>
+            <p><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
+          </div>
+        </div>
+      </footer>
+    </section>
+  </main>
+</body>
+</html>
