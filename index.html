@@ -47,7 +47,9 @@
   <meta name="theme-color" content="#0b0a09">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/InterTight-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/style.css?v=20261212">
+  <link rel="stylesheet" href="css/nav.css?v=20261212">
+  <script src="js/nav.js?v=20261212" defer></script>
   <script type="importmap">
     {
       "imports": {
@@ -55,11 +57,13 @@
         "three/addons/": "./vendor/three/examples/jsm/",
         "gsap": "./vendor/gsap/index.js",
         "gsap/": "./vendor/gsap/",
-        "lenis": "./vendor/lenis/dist/lenis.mjs"
+        "lenis": "./vendor/lenis/dist/lenis.mjs",
+        "./js/scene.js": "./js/scene.js?v=20261212",
+        "./js/chip.js": "./js/chip.js?v=20261212"
       }
     }
   </script>
-  <script type="module" src="js/main.js"></script>
+  <script type="module" src="js/main.js?v=20261212"></script>
   <script>setTimeout(() => document.documentElement.classList.remove('js-loading'), 4000);</script>
   <noscript><style>.js-loading [data-intro], .js-loading .hero-title { opacity: 1; }</style></noscript>
 </head>
@@ -99,9 +103,12 @@
       <span>All-Inn Passau</span>
     </a>
     <nav aria-label="Hauptnavigation">
-      <ul>
-        <li><a href="#wir">Über uns</a></li>
-        <li><a href="#spielabende">Spielabende</a></li>
+      <a class="pill nav-out" href="#mitmachen">Mitspielen</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menü öffnen"><span></span><span></span></button>
+      <ul id="menu">
+        <li class="desk"><a href="#wir">Über uns</a></li>
+        <li class="desk"><a href="#spielabende">Spielabende</a></li>
+        <li><a href="pokerhaende.html">Pokerhände</a></li>
         <li><a class="pill" href="#mitmachen">Mitspielen</a></li>
       </ul>
     </nav>

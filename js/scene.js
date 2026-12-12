@@ -218,7 +218,12 @@ export function createScene(canvas, { reduced = false } = {}) {
   const glow = document.querySelector('.glow');
   const dofEls = [...document.querySelectorAll('[data-dof]')];
 
-  const view = { w: 1, h: 1, halfW: 1, halfH: 1, m: 1, max: 1, mobile: false };
+  const view = { w: 1, h: 1, halfW: 1, halfH: 1, m: 1, max: 1, lift: 0, mobile: false };
+
+  // the canvas spans the large viewport; the hero is centred in the small one (toolbar shown)
+  const svh = document.createElement('div');
+  svh.style.cssText = 'position:fixed;top:0;height:100vh;height:100svh;visibility:hidden;pointer-events:none';
+  document.body.append(svh);
   let frames = [];
   let padDocY = 0;
 
@@ -236,7 +241,7 @@ export function createScene(canvas, { reduced = false } = {}) {
     return [
       {
         at: 0, hold: 0, drift: {},
-        state: { x: 0, y: pick(-0.02, 0.04), z: 0, rx: 1.18, ry: -0.32, rz: 0.16, spin: 0, s: 1.12 },
+        state: { x: 0, y: pick(-0.02, 0.04) + view.lift, z: 0, rx: 1.18, ry: -0.32, rz: 0.16, spin: 0, s: 1.12 },
       },
       {
         at: centerOf('#wir'), hold: vh * 0.2,
@@ -293,11 +298,16 @@ export function createScene(canvas, { reduced = false } = {}) {
   }
 
   function layout() {
-    view.w = window.innerWidth;
-    view.h = window.innerHeight;
-    renderer.setSize(view.w, view.h, false);
-    camera.aspect = view.w / view.h;
-    camera.updateProjectionMatrix();
+    const w = canvas.clientWidth;
+    const h = canvas.clientHeight;
+    if (w !== view.w || h !== view.h) {
+      view.w = w;
+      view.h = h;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+    }
+    view.lift = 1 - svh.offsetHeight / view.h;
     view.halfH = CAM_Z * Math.tan(THREE.MathUtils.degToRad(FOV / 2));
     view.halfW = view.halfH * camera.aspect;
     view.m = THREE.MathUtils.clamp(view.halfW / 4.2, 0.55, 1);

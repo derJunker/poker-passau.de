@@ -1,0 +1,149 @@
+/* Inter Tight (variable), SIL OFL 1.1, see fonts/OFL.txt */
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("../fonts/InterTight-Variable-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+@font-face {
+  font-family: "Inter Tight";
+  font-style: normal;
+  font-weight: 300 800;
+  font-display: swap;
+  src: url("../fonts/InterTight-Variable-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+:root {
+  --bg: #0b0a09;
+  --ink: #f3eee5;
+  --ink-2: rgba(243, 238, 229, 0.64);
+  --ink-3: rgba(243, 238, 229, 0.4);
+  --line: rgba(243, 238, 229, 0.12);
+  --red: #d11f2e;
+  --sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
+  --pad: clamp(1.25rem, 4vw, 4rem);
+}
+
+*,
+*::before,
+*::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html {
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  font-family: var(--sans);
+  font-size: clamp(1rem, 0.35vw + 0.9rem, 1.1rem);
+  line-height: 1.55;
+}
+
+a { color: inherit; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
+[tabindex="-1"]:focus { outline: none; }
+
+.skip {
+  position: fixed;
+  top: 0.75rem;
+  left: var(--pad);
+  z-index: 20;
+  padding: 0.6rem 1.1rem;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-weight: 600;
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+.skip:focus { transform: none; }
+
+main {
+  max-width: 52rem;
+  margin: 0 auto;
+  padding: clamp(6rem, 12vw, 9rem) var(--pad) clamp(3rem, 8vw, 5rem);
+  box-sizing: content-box;
+}
+
+h1 {
+  font-size: clamp(2.5rem, 7vw, 4.5rem);
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  margin-bottom: 1rem;
+}
+.lead { color: var(--ink-2); max-width: 52ch; margin-bottom: clamp(1.75rem, 4vw, 2.75rem); }
+
+/* Hand list: strongest first */
+.hands { list-style: none; border-top: 1px solid var(--line); }
+.hands > li {
+  display: grid;
+  grid-template-columns: 2rem 1fr auto;
+  align-items: center;
+  column-gap: 1.25rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.num { color: var(--ink-3); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.hands h2 { font-size: 1.15rem; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
+.hands h2 small { margin-left: 0.35em; font-size: 0.82em; font-weight: 400; letter-spacing: 0; color: var(--ink-3); }
+.hands p { margin-top: 0.15rem; font-size: 0.92rem; line-height: 1.4; color: var(--ink-2); }
+
+/* Playing cards; .k marks kickers */
+.cards { display: flex; gap: 0.3rem; }
+.c {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 2.35rem;
+  height: 3.25rem;
+  border-radius: 0.35rem;
+  background: var(--ink);
+  color: #16130f;
+  font-weight: 650;
+  font-size: 1rem;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+.c b { margin-top: 0.15rem; font-weight: 400; font-size: 1.05rem; }
+.c.red { color: #c8141f; }
+.c.k { opacity: 0.3; }
+
+.notes { margin-top: clamp(2.5rem, 6vw, 4rem); }
+.notes h2 { font-size: 1.3rem; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 0.75rem; }
+.notes ul { padding-left: 1.2rem; color: var(--ink-2); }
+.notes li { margin-bottom: 0.5rem; max-width: 60ch; }
+.notes strong { color: var(--ink); font-weight: 600; }
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  padding: 1.75rem var(--pad);
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+.foot nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.foot a { text-decoration: none; }
+.foot a:hover, .foot a[aria-current] { color: var(--ink); }
+
+@media (max-width: 600px) {
+  .hands > li { grid-template-columns: 1.5rem 1fr; column-gap: 0.75rem; }
+  .cards { grid-column: 2; margin-top: 0.7rem; }
+  .c { width: 2.6rem; height: 3.6rem; font-size: 1.1rem; }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --ink-2: #9f9c96;
+    --ink-3: #686561;
+    --line: #272523;
+  }
+}

@@ -60,7 +60,6 @@ a { color: inherit; }
 
 /* Keyboard focus */
 :focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: 4px; }
-.nav a.pill:focus-visible,
 .btn:focus-visible { border-radius: 999px; }
 [tabindex="-1"]:focus { outline: none; }
 
@@ -92,7 +91,11 @@ a { color: inherit; }
 
 .bg {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  height: 100lvh;
   z-index: -1;
   pointer-events: none;
   background:
@@ -115,11 +118,14 @@ a { color: inherit; }
   will-change: transform;
 }
 
+/* sized to the large viewport so the mobile toolbar sliding in/out never resizes the scene */
 #gl {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
+  height: 100lvh;
   z-index: 2;
   display: block;
   pointer-events: none;
@@ -136,47 +142,6 @@ a { color: inherit; }
 
 .js-loading [data-intro],
 .js-loading .hero-title { opacity: 0; }
-
-/* Nav */
-.nav {
-  position: fixed;
-  inset: 0 0 auto;
-  z-index: 10;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 1.25rem var(--pad);
-  border-bottom: 1px solid transparent;
-  transition: background 0.4s, backdrop-filter 0.4s, border-color 0.4s;
-}
-.nav.scrolled {
-  background: rgba(11, 10, 9, 0.7);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3);
-  backdrop-filter: blur(16px) saturate(1.3);
-  border-bottom-color: var(--line);
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 0.7rem;
-  font-weight: 600;
-  letter-spacing: -0.015em;
-  text-decoration: none;
-}
-.logo { width: 28px; height: 28px; flex: none; }
-.nav ul { display: flex; align-items: center; gap: 2rem; list-style: none; font-size: 0.9rem; }
-.nav a:not(.brand) { color: var(--ink-2); text-decoration: none; transition: color 0.2s; }
-.nav a:not(.brand):hover { color: var(--ink); }
-.nav a.pill {
-  color: var(--ink);
-  font-weight: 600;
-  padding: 0.55rem 1.15rem;
-  border-radius: 999px;
-  background: var(--red);
-  box-shadow: 0 6px 24px -8px rgba(209, 31, 46, 0.7);
-  transition: background 0.25s, color 0.25s;
-}
-.nav a.pill:hover { background: var(--ink); color: var(--bg); }
 
 /* Hero */
 .hero {
@@ -419,8 +384,6 @@ h2 {
 
 /* Mobile: text in the lower half, chip in the upper half */
 @media (max-width: 760px) {
-  .nav ul li:not(:last-child) { display: none; }
-  .brand span { font-size: 0.95rem; }
   .hero-foot { grid-template-columns: 1fr; gap: 1.25rem; }
   .scroll-hint, .hero-next { display: none; }
   .split {
@@ -456,7 +419,6 @@ h2 {
     --line: #272523;
   }
   .grain { display: none; }
-  .nav.scrolled,
   .footer {
     background: var(--bg);
     -webkit-backdrop-filter: none;

@@ -98,15 +98,24 @@ if (!reduced) {
     scrollTrigger: { trigger: '.hero', start: '8% top', end: '45% top', scrub: true },
   });
 
-  /* Scrubbed blur in → hold → blur out */
+  /* Scrubbed blur in → hold → blur out. On narrow screens the exit is tied to the block's bottom edge,
+     so it only fades once it has nearly scrolled off the top */
+  const narrow = window.matchMedia('(max-width: 760px)').matches;
   for (const el of document.querySelectorAll('[data-reveal]')) {
     const targets = el.dataset.reveal === 'words' ? new SplitText(el, { type: 'words' }).words : [el];
+    const hidden = { opacity: 0, filter: 'blur(16px)', y: 32 };
+    const shown = { opacity: 1, filter: 'blur(0px)', y: 0 };
+    const enter = { ...shown, duration: 1, ease: 'power2.out', stagger: { amount: 0.4 } };
+    const exit = { opacity: 0, filter: 'blur(12px)', y: -28, duration: 1, ease: 'power2.in', stagger: { amount: 0.25 } };
+    if (narrow) {
+      gsap.fromTo(targets, hidden, { ...enter, scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 60%', scrub: true } });
+      gsap.fromTo(targets, shown, { ...exit, immediateRender: false, scrollTrigger: { trigger: el, start: 'bottom 22%', end: 'bottom 6%', scrub: true } });
+      continue;
+    }
     gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 92%', end: 'bottom 8%', scrub: true } })
-      .fromTo(targets,
-        { opacity: 0, filter: 'blur(16px)', y: 32 },
-        { opacity: 1, filter: 'blur(0px)', y: 0, duration: 1, ease: 'power2.out', stagger: { amount: 0.4 } })
+      .fromTo(targets, hidden, enter)
       .to({}, { duration: 1.3 })
-      .to(targets, { opacity: 0, filter: 'blur(12px)', y: -28, duration: 1, ease: 'power2.in', stagger: { amount: 0.25 } });
+      .to(targets, exit);
   }
 
   /* Marquee rows drift in opposite directions */
@@ -130,29 +139,28 @@ if (!reduced) {
 }
 
 /* Anchor links: centre tall sections in the viewport */
+function goTo(id, immediate = false) {
+  const target = document.getElementById(id.slice(1));
+  if (!target) return false;
+  const r = target.getBoundingClientRect();
+  const y = id === '#top' ? 0 : r.top + window.scrollY + Math.max(0, (r.height - window.innerHeight) / 2);
+  if (lenis) lenis.scrollTo(y, immediate ? { immediate: true } : { duration: 1.8 });
+  else window.scrollTo({ top: y, behavior: reduced || immediate ? 'auto' : 'smooth' });
+  /* Move keyboard focus along, so the next Tab continues inside the section */
+  if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
+  target.focus({ preventScroll: true });
+  return true;
+}
 for (const a of document.querySelectorAll('a[href^="#"]:not(.skip)')) {
   a.addEventListener('click', (e) => {
     const id = a.getAttribute('href');
-    if (id === '#') return;
-    const target = document.querySelector(id);
-    if (!target) return;
-    e.preventDefault();
-    const r = target.getBoundingClientRect();
-    const y = id === '#top' ? 0 : r.top + window.scrollY + Math.max(0, (r.height - window.innerHeight) / 2);
-    if (lenis) lenis.scrollTo(y, { duration: 1.8 });
-    else window.scrollTo({ top: y, behavior: reduced ? 'auto' : 'smooth' });
-    /* Move keyboard focus along, so the next Tab continues inside the section */
-    if (!target.hasAttribute('tabindex')) target.setAttribute('tabindex', '-1');
-    target.focus({ preventScroll: true });
+    if (id !== '#' && goTo(id)) e.preventDefault();
   });
 }
 
-/* Header: frosted once the page has scrolled */
-const nav = document.querySelector('.nav');
-const setNav = () => nav.classList.toggle('scrolled', window.scrollY > 24);
-window.addEventListener('scroll', setNav, { passive: true });
-setNav();
-
 if (scene) ScrollTrigger.addEventListener('refresh', scene.layout);
 ScrollTrigger.refresh();
+
+/* Arriving from another page with a hash (e.g. pokerhaende.html → ./#mitmachen): the scrollTo(0, 0) above undid the jump */
+if (location.hash.length > 1) goTo(location.hash, true);
 
