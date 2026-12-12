@@ -239,7 +239,7 @@ h2 {
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: 1.5rem;
   align-items: center;
-  padding: 0 var(--pad);
+  padding: 0 max(var(--pad), (100% - 84rem) / 2);
 }
 .split .copy { grid-column: 1 / span 5; }
 .split.right .copy { grid-column: 8 / span 5; }
