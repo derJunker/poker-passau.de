@@ -111,7 +111,7 @@ h1 {
   letter-spacing: -0.04em;
   line-height: 1;
 }
-.c b { margin-top: 0.15rem; font-weight: 400; font-size: 1.05rem; }
+.c b { margin-top: 0.3rem; font-weight: 400; font-size: 1.05rem; font-family: "Segoe UI Symbol", "Apple Symbols", "DejaVu Sans", "Noto Sans Symbols 2", sans-serif; }
 .c.red { color: #c8141f; }
 .c.k { opacity: 0.3; }
 
