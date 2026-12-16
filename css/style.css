@@ -115,6 +115,8 @@ a { color: inherit; }
   pointer-events: none;
   border-radius: 50%;
   background: radial-gradient(closest-side, rgba(209, 31, 46, 0.26), rgba(209, 31, 46, 0.07) 55%, transparent);
+  opacity: 0;
+  transition: opacity 0.6s ease;
   will-change: transform;
 }
 

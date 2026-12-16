@@ -22,6 +22,7 @@ await Promise.race([
 
 
 let lenis = null;
+let revealBranch = 'none';
 if (!reduced) {
   lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.85 });
   lenis.on('scroll', ScrollTrigger.update);
@@ -99,24 +100,33 @@ if (!reduced) {
   });
 
   /* Scrubbed blur in → hold → blur out. On narrow screens the exit is tied to the block's bottom edge,
-     so it only fades once it has nearly scrolled off the top */
-  const narrow = window.matchMedia('(max-width: 760px)').matches;
-  for (const el of document.querySelectorAll('[data-reveal]')) {
-    const targets = el.dataset.reveal === 'words' ? new SplitText(el, { type: 'words' }).words : [el];
-    const hidden = { opacity: 0, filter: 'blur(16px)', y: 32 };
-    const shown = { opacity: 1, filter: 'blur(0px)', y: 0 };
-    const enter = { ...shown, duration: 1, ease: 'power2.out', stagger: { amount: 0.4 } };
-    const exit = { opacity: 0, filter: 'blur(12px)', y: -28, duration: 1, ease: 'power2.in', stagger: { amount: 0.25 } };
-    if (narrow) {
-      gsap.fromTo(targets, hidden, { ...enter, scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 60%', scrub: true } });
-      gsap.fromTo(targets, shown, { ...exit, immediateRender: false, scrollTrigger: { trigger: el, start: 'bottom 22%', end: 'bottom 6%', scrub: true } });
-      continue;
-    }
-    gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 92%', end: 'bottom 8%', scrub: true } })
-      .fromTo(targets, hidden, enter)
-      .to({}, { duration: 1.3 })
-      .to(targets, exit);
-  }
+     so it only fades once it has nearly scrolled off the top. gsap.matchMedia rebuilds them if the width
+     crosses 760px after load (rotation, an in-app browser settling, zoom) */
+  const reveals = [...document.querySelectorAll('[data-reveal]')].map((el) => ({
+    el,
+    targets: el.dataset.reveal === 'words' ? new SplitText(el, { type: 'words' }).words : [el],
+  }));
+  const revealHidden = { opacity: 0, filter: 'blur(16px)', y: 32 };
+  const revealShown = { opacity: 1, filter: 'blur(0px)', y: 0 };
+  const revealEnter = { ...revealShown, duration: 1, ease: 'power2.out', stagger: { amount: 0.4 } };
+  const revealExit = { opacity: 0, filter: 'blur(12px)', y: -28, duration: 1, ease: 'power2.in', stagger: { amount: 0.25 } };
+  gsap.matchMedia()
+    .add('(max-width: 760px)', () => {
+      revealBranch = 'narrow';
+      for (const { el, targets } of reveals) {
+        gsap.fromTo(targets, revealHidden, { ...revealEnter, scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 60%', scrub: true } });
+        gsap.fromTo(targets, revealShown, { ...revealExit, immediateRender: false, scrollTrigger: { trigger: el, start: 'bottom 22%', end: 'bottom 6%', scrub: true } });
+      }
+    })
+    .add('not all and (max-width: 760px)', () => {
+      revealBranch = 'wide';
+      for (const { el, targets } of reveals) {
+        gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 92%', end: 'bottom 8%', scrub: true } })
+          .fromTo(targets, revealHidden, revealEnter)
+          .to({}, { duration: 1.3 })
+          .to(targets, revealExit);
+      }
+    });
 
   /* Marquee rows drift in opposite directions */
   const marquee = { trigger: '.marquee', start: 'top bottom', end: 'bottom top', scrub: true };
@@ -164,3 +174,26 @@ ScrollTrigger.refresh();
 /* Arriving from another page with a hash (e.g. pokerhaende.html → ./#mitmachen): the scrollTo(0, 0) above undid the jump */
 if (location.hash.length > 1) goTo(location.hash, true);
 
+
+/* Temporary: ?debug shows viewport and trigger values, to diagnose the early text fade-out on one iPhone */
+if (new URLSearchParams(location.search).has('debug')) {
+  const box = document.createElement('pre');
+  box.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:6px 8px;font:11px/1.35 monospace;color:#fff;background:rgba(0,0,0,.8);border-radius:6px;pointer-events:none';
+  document.body.append(box);
+  const show = () => {
+    const vv = window.visualViewport;
+    const st = ScrollTrigger.getAll().filter((t) => t.trigger?.hasAttribute?.('data-reveal'));
+    const fmt = (t) => (t ? `${Math.round(t.start)}–${Math.round(t.end)}` : '-');
+    box.textContent = [
+      `inner ${innerWidth}×${innerHeight}  vv ${vv ? `${Math.round(vv.width)}×${Math.round(vv.height)} @${vv.scale.toFixed(2)}` : '-'}`,
+      `doc ${document.documentElement.clientWidth}×${document.documentElement.clientHeight}  dpr ${devicePixelRatio}`,
+      `branch ${revealBranch}  reduced ${reduced}  scrollY ${Math.round(scrollY)}`,
+      `reveal#1 ${fmt(st[0])}  #2 ${fmt(st[1])}`,
+      navigator.userAgent.slice(0, 120),
+    ].join('\n');
+  };
+  show();
+  window.addEventListener('scroll', show, { passive: true });
+  window.addEventListener('resize', show);
+  ScrollTrigger.addEventListener('refresh', show);
+}

@@ -456,6 +456,7 @@ export function createScene(canvas, { reduced = false } = {}) {
       const gy = (-projected.y * 0.5 + 0.5) * view.h;
       const gs = pivot.scale.x * (CAM_Z / (CAM_Z - pivot.position.z));
       glow.style.transform = `translate3d(${gx.toFixed(1)}px, ${gy.toFixed(1)}px, 0) scale(${gs.toFixed(3)})`;
+      glow.style.opacity = '1';
     }
 
     if (reduced) {
