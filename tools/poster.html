@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Poster-Elemente · ALL-INN Passau</title>
+  <style>
+    @font-face {
+      font-family: "Inter Tight";
+      font-style: normal;
+      font-weight: 300 800;
+      font-display: swap;
+      src: url("../fonts/InterTight-Variable-latin.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; }
+    body {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      background: #121111;
+      color: #f1ebdf;
+      font: 400 13px/1.4 "Inter Tight", system-ui, sans-serif;
+    }
+    aside {
+      padding: 18px 16px;
+      border-right: 1px solid #2a2828;
+      overflow-y: auto;
+    }
+    h1 { margin: 0 0 14px; font-size: 15px; font-weight: 700; letter-spacing: 0.02em; }
+    label { display: block; margin: 0 0 12px; }
+    label span { display: flex; justify-content: space-between; margin-bottom: 4px; color: #b9b2a6; }
+    label output { color: #f1ebdf; font-variant-numeric: tabular-nums; }
+    input[type="range"] { width: 100%; accent-color: #b8121d; }
+    select, input[type="number"], button {
+      width: 100%;
+      padding: 7px 8px;
+      border: 1px solid #3a3737;
+      border-radius: 6px;
+      background: #1c1b1b;
+      color: inherit;
+      font: inherit;
+    }
+    .check { display: flex; gap: 8px; align-items: center; }
+    .check input { accent-color: #b8121d; }
+    .row { display: grid; grid-template-columns: 1fr auto; gap: 6px; }
+    .row button { width: auto; }
+    button.primary { margin-top: 6px; background: #b8121d; border-color: #b8121d; font-weight: 700; cursor: pointer; }
+    button.primary:disabled { opacity: 0.6; cursor: wait; }
+    hr { border: 0; border-top: 1px solid #2a2828; margin: 16px 0; }
+    [data-for] { display: none; }
+    body[data-scene="stack"] [data-for="stack"], body[data-scene="hero"] [data-for="hero"] { display: block; }
+    #status { margin-top: 10px; min-height: 1.4em; color: #b9b2a6; }
+    main { position: relative; display: grid; place-items: center; overflow: hidden; padding: 24px; }
+    #view {
+      max-width: 100%;
+      max-height: 100%;
+      cursor: grab;
+      touch-action: none;
+      background: repeating-conic-gradient(#232121 0 25%, #1a1919 0 50%) 0 0 / 24px 24px;
+    }
+    #view:active { cursor: grabbing; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "../vendor/three/build/three.module.js",
+        "three/addons/": "../vendor/three/examples/jsm/"
+      }
+    }
+  </script>
+  <script type="module" src="poster.js"></script>
+</head>
+<body data-scene="stack">
+  <aside>
+    <h1>Poster-Elemente</h1>
+    <label><span>Motiv</span>
+      <select id="scene">
+        <option value="stack">Stapel</option>
+        <option value="hero">Hero-Chip</option>
+      </select>
+    </label>
+    <hr>
+    <label><span>Drehen <output for="yaw"></output></span><input id="yaw" type="range" min="0" max="360" step="1"></label>
+    <label><span>Kamerahöhe <output for="pitch"></output></span><input id="pitch" type="range" min="0" max="89" step="1"></label>
+    <label><span>Neigen <output for="roll"></output></span><input id="roll" type="range" min="-30" max="30" step="0.5"></label>
+    <label><span>Perspektive (FOV) <output for="fov"></output></span><input id="fov" type="range" min="6" max="70" step="1"></label>
+    <label><span>Rand <output for="pad"></output></span><input id="pad" type="range" min="0" max="15" step="0.5"></label>
+    <label><span>Licht <output for="light"></output></span><input id="light" type="range" min="-180" max="180" step="1"></label>
+    <div data-for="hero">
+      <label><span>Chip kippen <output for="tiltX"></output></span><input id="tiltX" type="range" min="-60" max="60" step="0.5"></label>
+      <label><span>Chip schwenken <output for="tiltY"></output></span><input id="tiltY" type="range" min="-60" max="60" step="0.5"></label>
+      <label><span>Chip drehen <output for="spin"></output></span><input id="spin" type="range" min="-180" max="180" step="1"></label>
+    </div>
+    <div data-for="stack">
+      <label><span>Seed</span>
+        <span class="row"><input id="seed" type="number" step="1"><button id="reroll" type="button">Würfeln</button></span>
+      </label>
+    </div>
+    <label class="check"><input id="shadow" type="checkbox"> Schatten</label>
+    <hr>
+    <label><span>Exportgröße (längste Seite)</span>
+      <select id="size">
+        <option value="2048">2048 px</option>
+        <option value="4096" selected>4096 px</option>
+        <option value="6000">6000 px</option>
+      </select>
+    </label>
+    <button id="export" class="primary" type="button">PNG herunterladen</button>
+    <div id="status"></div>
+  </aside>
+  <main><canvas id="view"></canvas></main>
+</body>
+</html>
