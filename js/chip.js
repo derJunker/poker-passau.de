@@ -16,6 +16,16 @@ const PALETTES = {
   ivory: { base: '#e9e1d1', insert: '#b8121d', inlay: '#ddd3bf', inlayHi: '#efe8db', ink: '#8f0d16' },
 };
 
+function shade(hex, k) {
+  const n = parseInt(hex.slice(1), 16);
+  const c = [n >> 16, (n >> 8) & 255, n & 255].map((v) => Math.round(v * k));
+  return '#' + c.map((v) => v.toString(16).padStart(2, '0')).join('');
+}
+
+export function paletteFrom({ base, insert, ink = insert }) {
+  return { base, insert, ink, inlay: shade(base, 0.75), inlayHi: shade(base, 0.9) };
+}
+
 export function drawSpade(g, x, y, s, color) {
   g.save();
   g.translate(x, y);
@@ -161,7 +171,7 @@ function toTexture(c, anisotropy) {
 }
 
 export function makeChipTextures(name, size, anisotropy = 1) {
-  const p = PALETTES[name];
+  const p = typeof name === 'string' ? PALETTES[name] : name;
   return {
     face: toTexture(drawFace(p, size), anisotropy),
     edge: toTexture(drawEdge(p, size), anisotropy),

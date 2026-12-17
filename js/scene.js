@@ -14,6 +14,16 @@ const STACK_JITTER = [[0.02, -0.01], [-0.025, 0.015], [0.01, 0.025], [-0.015, -0
 const STACK_SCALE = 0.62;
 const HOVER = 1.2;
 
+// overscroll at the bottom: chips drop onto side stacks next to the main one; [x, z, max chips]
+const SIDE_SLOTS = [[-1.42, 0.12, 5], [1.4, 0.22, 5], [-0.8, -1.24, 4], [0.88, -1.16, 4], [0.45, 1.25, 3]];
+const SIDE_COLORS = ['blue', 'black', 'green', 'ivory', 'black'];
+const SIDE_ORDER = [];
+for (let level = 0; level < 5; level++) {
+  SIDE_SLOTS.forEach(([, , max], slot) => { if (level < max) SIDE_ORDER.push(slot); });
+}
+const OVERSCROLL_STEP = 110;
+const DROP_GAP = 0.09;
+
 const GRAVITY = 24;
 const RESTITUTION = 0.3;
 const KEY_OFFSET = new THREE.Vector3(-3, 8, 6);
@@ -208,6 +218,74 @@ export function createScene(canvas, { reduced = false } = {}) {
     });
     stage.add(chip);
   });
+  const side = { chips: [], counts: SIDE_SLOTS.map(() => 0), placed: 0, acc: 0, last: 0, bottom: false };
+
+  function sideChip(i) {
+    if (side.chips[i]) return side.chips[i];
+    const color = SIDE_COLORS[SIDE_ORDER[i]];
+    stackTextures[color] ??= makeChipTextures(color, 512, anisotropy);
+    const chip = createChip(stackTextures[color]);
+    chip.traverse((o) => {
+      if (o.isMesh) {
+        o.castShadow = true;
+        o.receiveShadow = true;
+      }
+    });
+    chip.visible = false;
+    stage.add(chip);
+    side.chips[i] = chip;
+    return chip;
+  }
+
+  function dropSideChip() {
+    const i = side.placed;
+    if (i >= SIDE_ORDER.length) return;
+    const slot = SIDE_ORDER[i];
+    const level = side.counts[slot]++;
+    side.placed++;
+    const chip = sideChip(i);
+    const [x, z] = SIDE_SLOTS[slot];
+    const y = CHIP_H * STACK_SCALE * (level + 0.5);
+    const spread = THREE.MathUtils.randFloatSpread;
+    gsap.killTweensOf([chip.position, chip.rotation, chip.scale]);
+    chip.visible = true;
+    chip.scale.setScalar(0.001);
+    chip.position.set(x + spread(0.06), y - 0.12, z + spread(0.06));
+    chip.rotation.set(spread(0.3), Math.random() * TAU, spread(0.3));
+    gsap.to(chip.scale, { x: STACK_SCALE, y: STACK_SCALE, z: STACK_SCALE, duration: 0.32, ease: 'back.out(2.2)' });
+    gsap.to(chip.position, { y, duration: 0.32, ease: 'back.out(1.6)' });
+    gsap.to(chip.rotation, { x: 0, z: 0, y: chip.rotation.y + 0.8, duration: 0.4, ease: 'power2.out' });
+  }
+
+  function clearSideChips() {
+    const chips = side.chips.slice(0, side.placed);
+    side.placed = 0;
+    side.acc = 0;
+    side.counts.fill(0);
+    chips.forEach((chip, i) => {
+      gsap.killTweensOf([chip.position, chip.rotation, chip.scale]);
+      const opts = { duration: 0.45, ease: 'power2.in', delay: i * 0.012 };
+      gsap.to(chip.position, { x: chip.position.x * 1.7, y: chip.position.y + 2 + Math.random(), ...opts });
+      gsap.to(chip.rotation, { x: THREE.MathUtils.randFloatSpread(3), y: chip.rotation.y + 3, ...opts });
+      gsap.to(chip.scale, { x: 0.001, y: 0.001, z: 0.001, ...opts, onComplete: () => { chip.visible = false; } });
+    });
+  }
+
+  if (!reduced) {
+    const push = (amount) => { if (side.bottom && amount > 0) side.acc = Math.min(side.acc + amount, OVERSCROLL_STEP * 4); };
+    let touchY = 0;
+    window.addEventListener('wheel', (e) => push(e.deltaY * (e.deltaMode === 1 ? 16 : 1)), { passive: true });
+    window.addEventListener('touchstart', (e) => { touchY = e.touches[0].clientY; }, { passive: true });
+    window.addEventListener('touchmove', (e) => {
+      const y = e.touches[0].clientY;
+      push((touchY - y) * 1.5);
+      touchY = y;
+    }, { passive: true });
+    window.addEventListener('keydown', (e) => {
+      if (['ArrowDown', 'PageDown', 'End', ' '].includes(e.key)) push(OVERSCROLL_STEP);
+    });
+  }
+
   const restY = CHIP_H * STACK_SCALE * (STACK.length + 0.5);
   const hoverY = restY + HOVER;
 
@@ -393,6 +471,14 @@ export function createScene(canvas, { reduced = false } = {}) {
       const calm = 1 - t.end;
       const atBottom = scroll >= view.max - 6;
       land.settled += ((atBottom ? 1 : 0) - land.settled) * Math.min(1, dt * 4);
+      side.bottom = atBottom && land.settled > 0.8;
+      if (!atBottom && side.placed) clearSideChips();
+      if (!side.bottom) side.acc = 0;
+      if (side.acc >= OVERSCROLL_STEP && time - side.last >= DROP_GAP) {
+        side.acc -= OVERSCROLL_STEP;
+        side.last = time;
+        dropSideChip();
+      }
       spinDrift += dt * 0.35 * (1 - land.settled);
       const flutter = THREE.MathUtils.clamp(scrollVel * 0.00012, -0.35, 0.35) * calm;
 

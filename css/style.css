@@ -26,7 +26,10 @@
   --gold: #d6b373;
   --sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
   --pad: clamp(1.25rem, 4vw, 4rem);
+  --roll-t: 0.45s; /* chip-roll hover duration (nav.css) */
 }
+
+::selection { background: var(--red); color: var(--ink); }
 
 *,
 *::before,
@@ -315,15 +318,18 @@ h2 {
   margin-top: 1.75rem;
   padding: 0.95rem 1.6rem;
   border-radius: 999px;
-  background: var(--ink);
-  color: var(--bg);
+  --bg-0: var(--ink);
+  --fg-0: var(--bg);
+  --bg-1: var(--red);
+  --fg-1: var(--ink);
+  background: var(--bg-0);
+  color: var(--fg-0);
   font-weight: 600;
   text-decoration: none;
-  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s, color 0.3s;
+  transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1), background 0.3s, color 0.3s, --p var(--roll-t) cubic-bezier(0.45, 0, 0.2, 1);
 }
-.btn:hover { background: #fff; transform: translateY(-2px); }
-.btn.primary { background: var(--red); color: var(--ink); box-shadow: 0 10px 34px -10px rgba(209, 31, 46, 0.75); }
-.btn.primary:hover { background: var(--ink); color: var(--bg); }
+.btn:hover { background: var(--bg-h, var(--bg-1)); color: var(--fg-h, var(--fg-1)); transform: translateY(-2px); }
+.btn.primary { --bg-0: var(--red); --fg-0: var(--ink); --bg-1: var(--ink); --fg-1: var(--bg);}
 .btn span { transition: transform 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
 .btn:hover span { transform: translateX(3px); }
 .pad { flex: 1; width: 100%; min-height: 22svh; }
@@ -381,7 +387,7 @@ h2 {
     padding-left: clamp(1.5rem, 3vw, 3.5rem);
     border-left: 1px solid var(--line);
   }
-  .legal { grid-column: 1 / -1; display: flex; justify-content: space-between; text-align: left; }
+  .legal { grid-column: 1 / -1; display: flex; justify-content: start; text-align: left; gap: 1rem }
 }
 
 /* Mobile: text in the lower half, chip in the upper half */

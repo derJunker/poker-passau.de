@@ -26,3 +26,28 @@ document.addEventListener('keydown', (e) => {
 window.matchMedia('(min-width: 761px)').addEventListener('change', (e) => {
   if (e.matches) setOpen(false);
 });
+
+/* Chip-roll hover: an overlay in the hover colours, revealed behind a chip that rolls across (css/nav.css) */
+for (const el of document.querySelectorAll('.btn, .nav a.pill')) {
+  const fill = document.createElement('b');
+  fill.className = 'roll-fill';
+  fill.append(...[...el.childNodes].map((n) => n.cloneNode(true)));
+  const chip = document.createElement('i');
+  chip.className = 'roll-chip';
+  const roll = document.createElement('i');
+  roll.className = 'roll';
+  roll.setAttribute('aria-hidden', 'true');
+  roll.append(fill, chip);
+  el.append(roll);
+  el.classList.add('rolls');
+  /* chip as tall as the button; one full pass turns it by distance / radius, so it rolls instead of sliding */
+  const size = () => {
+    const r = el.offsetHeight / 2;
+    if (!r) return;
+    el.style.setProperty('--r', `${r}px`);
+    el.style.setProperty('--turn', `${((el.offsetWidth + 2 * r) / r).toFixed(2)}rad`);
+  };
+  size();
+  el.addEventListener('pointerenter', size);
+  el.addEventListener('focus', size);
+}

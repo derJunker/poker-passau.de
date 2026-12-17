@@ -27,6 +27,8 @@
   --pad: clamp(1.25rem, 4vw, 4rem);
 }
 
+::selection { background: var(--red); color: var(--ink); }
+
 *,
 *::before,
 *::after { box-sizing: border-box; margin: 0; padding: 0; }
