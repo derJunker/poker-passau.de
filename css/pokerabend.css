@@ -73,6 +73,7 @@
   font-weight: 700;
   line-height: 1.15;
 }
+.abend-datum.hinweis { font-size: 1.4rem; }
 .abend-zusagen {
   display: flex;
   align-items: center;
@@ -121,14 +122,15 @@
   .abend-felt {
     display: grid;
     grid-template-columns: 1fr 28rem;
+    grid-template-rows: auto 1fr;
     gap: 1.75rem 4rem;
     padding-block: 3.75rem;
   }
   .abend-info { display: contents; }
   .abend-when,
   .abend-wo { text-align: center; text-wrap: balance; }
-  .abend-when { grid-row: 1 / span 2; align-self: center; }
-  .abend-wo { grid-column: 2; align-self: end; }
+  .abend-when { grid-row: 1 / span 2; }
+  .abend-wo { grid-column: 2; }
   .abend-actions { grid-column: 2; align-self: start; gap: 1rem; margin-top: 0; }
 }
 

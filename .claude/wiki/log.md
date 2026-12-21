@@ -33,3 +33,15 @@ Date and Zusagen come from `pokerabend.json`; one seat per Zusage; "Bisher N Zus
 
 ## [2026-12-22] decision | pokerabend.json is not committed
 Gitignored so deploys do not overwrite the live date and Zusagen; `sample.pokerabend.json` is the template.
+
+## [2026-12-22] change | Chip intro on slow connections, Pokerabend headings
+The chip flies in however late it loads, and `main.js` no longer jumps to the top. Pokerabend: Wann/Wo level on desktop, shorter and smaller "Termin steht noch nicht fest".
+
+## [2026-12-22] change | Pokerabend default seats
+Without a date (or if the config fails to load) the table shows 8 seats instead of none.
+
+## [2026-12-22] change | Module preloads on the home page
+`index.html` preloads the full module graph (three.js, GSAP, Lenis, scene, chip) to flatten the import waterfall Lighthouse reported.
+
+## [2026-12-22] change | Minified three.js, title before chip
+three.js is now one minified bundle (the unminified files are gone). The hero title no longer waits for three.js; on slow connections the chip drops in after the title.

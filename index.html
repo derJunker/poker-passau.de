@@ -53,7 +53,7 @@
   <script type="importmap">
     {
       "imports": {
-        "three": "./vendor/three/build/three.module.js",
+        "three": "./vendor/three/build/three.module.min.js",
         "three/addons/": "./vendor/three/examples/jsm/",
         "gsap": "./vendor/gsap/index.js",
         "gsap/": "./vendor/gsap/",
@@ -63,7 +63,19 @@
       }
     }
   </script>
-  <script type="module" src="js/main.js?v=20261216"></script>
+  <link rel="modulepreload" href="vendor/gsap/index.js">
+  <link rel="modulepreload" href="vendor/gsap/gsap-core.js">
+  <link rel="modulepreload" href="vendor/gsap/CSSPlugin.js">
+  <link rel="modulepreload" href="vendor/gsap/ScrollTrigger.js">
+  <link rel="modulepreload" href="vendor/gsap/Observer.js">
+  <link rel="modulepreload" href="vendor/gsap/SplitText.js">
+  <link rel="modulepreload" href="vendor/lenis/dist/lenis.mjs">
+  <link rel="modulepreload" href="js/scene.js?v=20261217" fetchpriority="low">
+  <link rel="modulepreload" href="js/chip.js?v=20261217" fetchpriority="low">
+  <link rel="modulepreload" href="vendor/three/build/three.module.min.js" fetchpriority="low">
+  <link rel="modulepreload" href="vendor/three/examples/jsm/environments/RoomEnvironment.js" fetchpriority="low">
+  <script type="module" src="js/main.js?v=20261222"></script>
+  <script>history.scrollRestoration = 'manual';</script>
   <script>setTimeout(() => document.documentElement.classList.remove('js-loading'), 4000);</script>
   <noscript><style>.js-loading [data-intro], .js-loading .hero-title { opacity: 1; }</style></noscript>
 </head>
@@ -148,7 +160,7 @@
         <h2 id="spielabende-titel" data-reveal="words">Gespielt wird, wenn es passt.</h2>
         <p data-reveal>Feste Termine gibt es nicht. Die Pokerabende machen wir ein bis zwei Wochen vorher in der Gruppe aus, und auch der Ort in Passau wird jedes Mal spontan festgelegt.</p>
         <p data-reveal>Wer mitspielen will, schreibt uns kurz und kommt in die WhatsApp-Gruppe.</p>
-        <div class="btn-row" data-reveal><a class="btn ghost" href="pokerabend.html">Zum nächsten Pokerabend <span aria-hidden="true">→</span></a> <a class="btn" href="mailto:hallo@poker-passau.de?subject=WhatsApp-Gruppe" aria-label="In die WhatsApp-Gruppe: E-Mail an hallo@poker-passau.de">In die WhatsApp-Gruppe <span aria-hidden="true">→</span></a></div>
+        <div class="btn-row" data-reveal><a class="btn ghost" href="pokerabend.html">Infos zum nächsten Pokerabend <span aria-hidden="true">→</span></a> <a class="btn" href="mailto:hallo@poker-passau.de?subject=WhatsApp-Gruppe" aria-label="In die WhatsApp-Gruppe: E-Mail an hallo@poker-passau.de">WhatsApp-Gruppe <span aria-hidden="true">→</span></a></div>
       </div>
     </section>
 

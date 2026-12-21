@@ -2,6 +2,7 @@
    datum: JJJJ-MM-TT, oder "" solange kein Termin feststeht
    zusagen: Anzahl als Zahl, oder null zum Ausblenden */
 const MAX_PLAETZE = 24;
+const PLAETZE_OHNE_TERMIN = 8;
 
 const zweistellig = (n) => String(n).padStart(2, '0');
 
@@ -29,10 +30,24 @@ const leseZusagen = (wert) => {
   return null;
 };
 
+const zeigePlaetze = (gewuenscht) => {
+  const plaetze = document.getElementById('abend-seats');
+  const anzahl = Math.min(gewuenscht, MAX_PLAETZE);
+  plaetze.style.setProperty('--n', anzahl);
+  for (let i = 0; i < anzahl; i++) {
+    const platz = document.createElement('i');
+    platz.style.setProperty('--i', i);
+    plaetze.append(platz);
+  }
+};
+
 const zeigeHinweis = (text) => {
-  document.getElementById('abend-wann').textContent = text;
+  const wann = document.getElementById('abend-wann');
+  wann.textContent = text;
+  wann.classList.add('hinweis');
   document.getElementById('abend-zusagen').hidden = true;
   document.getElementById('abend-ics').hidden = true;
+  zeigePlaetze(PLAETZE_OHNE_TERMIN);
 };
 
 const zeigeZusagen = (zusagen) => {
@@ -43,21 +58,13 @@ const zeigeZusagen = (zusagen) => {
     return;
   }
   zeile.querySelector('span').innerHTML = `Bisher <b>${zusagen}</b> ${zusagen === 1 ? 'Zusage' : 'Zusagen'}`;
-
-  const plaetze = document.getElementById('abend-seats');
-  const anzahl = Math.min(zusagen, MAX_PLAETZE);
-  plaetze.style.setProperty('--n', anzahl);
-  for (let i = 0; i < anzahl; i++) {
-    const platz = document.createElement('i');
-    platz.style.setProperty('--i', i);
-    plaetze.append(platz);
-  }
+  zeigePlaetze(zusagen);
 };
 
 const zeigeAbend = (config) => {
   const termin = leseDatum(config.datum);
   if (!termin || new Date(termin.y, termin.mo - 1, termin.d + 1) <= new Date()) {
-    zeigeHinweis('Der nächste Termin steht noch nicht fest.');
+    zeigeHinweis('Termin steht noch nicht fest');
     return;
   }
 
@@ -133,7 +140,7 @@ const ladeAbend = async () => {
     zeigeAbend(config);
   } catch (fehler) {
     console.error(fehler);
-    zeigeHinweis('Den Termin erfährst du in der WhatsApp-Gruppe.');
+    zeigeHinweis('Der nächste Termin steht noch nicht fest.');
   }
   document.getElementById('abend-table').classList.remove('laedt');
 };

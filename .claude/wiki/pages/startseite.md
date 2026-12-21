@@ -13,6 +13,7 @@ The main landing page: one long scroll with a WebGL poker chip that follows the 
 | `#mitmachen` join | "Setz dich dazu.", primary mail button, `.pad` where the chip lands, footer (`#kontakt`) with Spielort/Kontakt/Spielabende and the legal links. |
 
 ## Notes
+- The chip always flies in once the scene has loaded, even after the 4 s fallback has shown the title, and at whatever scroll position the reader has reached. `main.js` does not scroll to the top (it used to pull back slow-connection visitors); `scrollRestoration = 'manual'` is set inline in the head so reloads still start at the top.
 - The menu has Über uns, Spielabende (desktop only), Pokerhände and the Mitspielen pill. Pokerabend is deliberately not in the menu.
 - The JSON-LD `WebSite` + `Organization` (`#org`) lives here.
 - FAQ answers and footer facts must match [../site.md](../site.md).

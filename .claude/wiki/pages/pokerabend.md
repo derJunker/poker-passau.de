@@ -7,14 +7,14 @@ Edit `pokerabend.json` in the site root on the server. No code change or `?v=` b
 - `datum`: `YYYY-MM-DD`, or `""` while no date is set. `start`, `ende`: `HH:MM`, default 18:00 and 22:00; an `ende` before `start` means the next day.
 - `zusagen`: number of confirmed players (0 shows "Noch keine Zusagen"), or `null` to hide the line.
 
-With an empty, invalid or past `datum` the page shows "Der nächste Termin steht noch nicht fest."; if the file cannot be loaded, "Den Termin erfährst du in der WhatsApp-Gruppe.". Both hide the calendar button, Zusagen and seats. The HTML holds no date, so it cannot go stale. JSON rather than PHP: it works on any static host. Needs a web server, not `file://`.
+With an empty, invalid or past `datum` the page shows "Termin steht noch nicht fest"; if the file cannot be loaded, "Der nächste Termin steht noch nicht fest.". Both use a smaller font (1.4rem) than the date and hide the calendar button and Zusagen, and show 8 seats by default. The HTML holds no date, so it cannot go stale. JSON rather than PHP: it works on any static host. Needs a web server, not `file://`.
 
 ## What the JS generates
 - Wann is the table's focus: centered, large and bold; date without weekday, line break, "18 Uhr" (no "um"). Wo text stays at 1rem; no fractional font sizes for such things.
 - `.ics` as a `data:` URL on `#abend-ics` (`TZID=Europe/Berlin`, UID `pokerabend-<datum>@poker-passau.de`).
 - `Event` JSON-LD, with the Berlin UTC offset for that date computed via `Intl` `longOffset`.
 - Zusagen: "Bisher 1 Zusage" / "Bisher N Zusagen" with only the number bold, so it is clear the number is only the confirmations so far.
-- One seat per Zusage.
+- One seat per Zusage; 8 when there is no date.
 
 ## Design (decided with the user over several rounds)
 - Layout reuses `.join` from the home page with a smaller `h2`.
@@ -25,7 +25,7 @@ With an empty, invalid or past `datum` the page shows "Der nächste Termin steht
 - The felt has an inset shadow from the top only, short and fairly sharp (`inset 0 0.25rem 0.5rem`). The user rejected softer, wider versions.
 - Table headings (`dt`: Wann, Wo) are bold, underlined and a bit larger than the text, not uppercase, no letter spacing. No "Kontakt" entry.
 - Zusagen has no heading: it is a line centered below date and time with a plain user silhouette (hand-drawn inline SVG, no licence or attribution), because the user wanted it tied to the date.
-- From 1160px the table is a wide, flat oval in two halves: Wann + Zusagen left, Wo + buttons right, each centered in its half, because the single stack felt too tall on desktop. Below that everything stacks on one centered axis. 1160px is what the two buttons need to fit side by side.
+- From 1160px the table is a wide, flat oval in two halves: Wann + Zusagen left, Wo + buttons right, each centered in its half, with the Wann and Wo headings level at the top (user request), because the single stack felt too tall on desktop. Below that everything stacks on one centered axis. 1160px is what the two buttons need to fit side by side.
 - Buttons sit inside the table with a clear gap between them: "In den Kalender" white, "Schreib uns" black (overriding `.btn.primary`). Both use a black-and-white chip for the roll hover.
 - Text selection inside the felt is dark, because the global red selection disappears on red felt.
 - Copy comes from the flyer: "Komm vorbei zu einer entspannten Pokerrunde mit Spielgeld!"; Wo: the place depends on how many come and is announced in the WhatsApp group.

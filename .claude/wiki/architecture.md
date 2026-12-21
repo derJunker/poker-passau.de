@@ -7,7 +7,7 @@ GitHub Pages from `main` with the default Jekyll build (there is no `.nojekyll`)
 - `*.html`: one file per page, no templating. The header markup is copied into each page (home links to `#anchors`, sub-pages to `./#anchors`).
 - `css/`: one self-contained bundle per page family (see below) plus `nav.css` and page add-ons like `pokerabend.css`.
 - `js/`: `nav.js` (all pages with the header), `main.js` + `scene.js` + `chip.js` (home only), `pokerabend.js`.
-- `vendor/`: three.js, GSAP (incl. ScrollTrigger, SplitText, Observer), Lenis, all vendored so nothing loads from a CDN.
+- `vendor/`: three.js, GSAP (incl. ScrollTrigger, SplitText, Observer), Lenis, all vendored so nothing loads from a CDN. three.js is r187 as one minified file, `three.module.min.js`; upstream no longer ships minified builds, so it is made from npm's `build/three.module.js` with `esbuild three.module.js --bundle --minify --format=esm --target=es2022 --legal-comments=inline`.
 - `fonts/`: Inter Tight variable, latin and latin-ext subsets, OFL.
 - `tools/`: internal pages, not linked, `noindex`, disallowed in robots.
 
@@ -24,13 +24,15 @@ Tokens (`--bg`, `--ink`, `--red` ...) are duplicated in the three base bundles. 
 
 ## Home page pipeline (`index.html`)
 1. `html.js-loading` hides the hero until `main.js` starts. An inline 4 s timeout removes it as a fallback, and `<noscript>` shows everything.
-2. `main.js` waits for the fonts (max 2.5 s), starts Lenis smooth scroll (not with reduced motion) and creates the WebGL scene. If WebGL fails, the canvas is removed and the page still works.
-3. Intro timeline: the chip drops in (`scene.playIntro()`), the title letters unblur, then the extra "n" slides in.
+2. `main.js` waits for the fonts (max 2.5 s), starts Lenis smooth scroll (not with reduced motion) and gives `scene.js` (loaded with a dynamic `import()`) 300 ms more to arrive. If the scene fails to load or WebGL fails, the canvas is removed and the page still works.
+3. Intro timeline (starts after three rendered frames, so the shader and texture stall does not eat it): the chip drops in (`scene.playIntro()`), the title letters unblur, then the extra "n" slides in. If the scene is late, the title plays alone first and the scene is built after it, because building it blocks the main thread and would make the title stutter.
 4. ScrollTrigger: the hero closes the "All - Inn" gap (`--close`) and blurs out; `[data-reveal]` blocks blur in, hold and blur out (separate mobile variant under 760px); the marquee rows drift; `.join h2` and `[data-final]` reveal once, time-based.
 5. `scene.js` positions the chip per section and stacks extra chips on overscroll at the bottom. Elements marked `[data-dof]` get a CSS blur that follows the chip's depth.
 6. Anchor links scroll through `goTo()`, which centres tall sections and moves focus. Hash links from other pages (`./#mitmachen`) are honoured after load.
 
+The whole module graph is listed as `<link rel="modulepreload">` in `index.html`, so it downloads in parallel instead of one import level at a time. The links must stay after the importmap (older browsers ignore an importmap that follows a module preload) and their URLs must match the resolved imports exactly, including `?v=`, or the file loads twice. three.js, `scene.js` and `chip.js` have `fetchpriority="low"` so GSAP, which the title needs, comes first.
+
 Layering: `.bg` (z -1) < `.back` (1) < `#gl` canvas (2) < `.front` (3) < `.grain` (4) < nav (10). Sections must not get transform/filter/opacity, or the layers stop interleaving with the canvas.
 
 ## Cache busting
-Every local asset reference has `?v=YYYYMMDD`, set by hand. When you change a file, bump its query on every page that references it (for `scene.js`/`chip.js`, in the importmap). Unchanged files keep their old version.
+Every local asset reference has `?v=YYYYMMDD`, set by hand. When you change a file, bump its query on every page that references it (for `scene.js`/`chip.js`, in the importmap and in their `modulepreload` link). Unchanged files keep their old version.

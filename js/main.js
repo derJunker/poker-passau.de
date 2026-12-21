@@ -2,15 +2,17 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger.js';
 import { SplitText } from 'gsap/SplitText.js';
 import Lenis from 'lenis';
-import { createScene } from './scene.js';
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const root = document.documentElement;
 
-history.scrollRestoration = 'manual';
-window.scrollTo(0, 0);
+/* three.js is by far the largest download, so the scene loads on its own and the title does not wait for it */
+const sceneModule = import('./scene.js').catch((err) => {
+  console.warn('WebGL scene failed to load:', err);
+  return null;
+});
 
 await Promise.race([
   Promise.all([
@@ -31,25 +33,49 @@ if (!reduced) {
 
 let scene = null;
 const canvas = document.querySelector('#gl');
-try {
-  scene = createScene(canvas, { reduced });
-} catch (err) {
-  console.warn('WebGL scene disabled:', err);
-  canvas.remove();
+function startScene(module) {
+  try {
+    scene = module.createScene(canvas, { reduced });
+    ScrollTrigger.addEventListener('refresh', scene.layout);
+  } catch (err) {
+    console.warn('WebGL scene disabled:', err);
+    canvas.remove();
+  }
 }
+
+/* The first frames stall on shader and texture upload; with lagSmoothing off the intro would skip ahead by that time */
+function playWarm(tl) {
+  let warmupFrames = 0;
+  gsap.ticker.add(function start() {
+    if (++warmupFrames < 3) return;
+    gsap.ticker.remove(start);
+    tl.play();
+  });
+}
+
+/* Loaded in time (fast connection, cache): chip and title animate together. Otherwise the title goes first */
+const SCENE_GRACE = 300;
+const sceneInTime = await Promise.race([
+  sceneModule.then(() => true),
+  new Promise((resolve) => setTimeout(resolve, SCENE_GRACE, false)),
+]);
+if (sceneInTime) startScene(await sceneModule);
 
 /* Hero intro: chip drops in, "All-In" unblurs letter by letter, then the second n (the river) slides in */
 /* deepSlice: false, or SplitText may clone .extra-n and leave its chars in the second copy */
 const titleChars = new SplitText('.hero-title .line', { type: 'chars', deepSlice: false }).chars;
 const extraChars = titleChars.filter((c) => c.closest('.extra-n'));
 const baseChars = titleChars.filter((c) => !c.closest('.extra-n'));
-/* The 4 s fallback in index.html may already have revealed the title: don't hide it again */
-if (!reduced && root.classList.contains('js-loading')) {
+const introTl = gsap.timeline({ paused: true, delay: 0.15 });
+if (scene) introTl.add(scene.playIntro(), 0);
+const titleAt = scene ? 0.35 : 0;
+/* The 4 s fallback in index.html may already have revealed the title: don't hide it again, only the chip flies in */
+const titleAnimates = !reduced && root.classList.contains('js-loading');
+if (titleAnimates) {
   gsap.set(extraChars, { opacity: 0 });
   /* lazy: false renders the from-state now; GSAP would otherwise defer it to its next tick,
      and js-loading is removed below before that, so the title could flash fully visible */
-  gsap.timeline({ delay: 0.15 })
-    .add(scene ? scene.playIntro() : gsap.timeline(), 0)
+  introTl
     .from(baseChars, {
       opacity: 0,
       filter: 'blur(18px)',
@@ -59,7 +85,7 @@ if (!reduced && root.classList.contains('js-loading')) {
       stagger: { each: 0.045, from: 'center' },
       clearProps: 'filter',
       lazy: false,
-    }, 0.35)
+    }, titleAt)
     .from('[data-intro]', {
       opacity: 0,
       filter: 'blur(8px)',
@@ -69,13 +95,24 @@ if (!reduced && root.classList.contains('js-loading')) {
       stagger: 0.08,
       clearProps: 'filter',
       lazy: false,
-    }, 1.0)
+    }, titleAt + 0.65)
     .fromTo(extraChars,
       { opacity: 0, filter: 'blur(14px)', xPercent: -40 },
       { opacity: 1, filter: 'blur(0px)', xPercent: 0, duration: 1, ease: 'power3.out', stagger: 0.06, clearProps: 'filter' },
-      1.3);
+      titleAt + 0.95);
 }
 root.classList.remove('js-loading');
+
+playWarm(introTl);
+
+/* Late scene: building it blocks the main thread, so let the title finish first */
+if (!sceneInTime) {
+  sceneModule.then(async (module) => {
+    if (titleAnimates) await introTl.then();
+    startScene(module);
+    if (scene) playWarm(gsap.timeline({ paused: true, delay: 0.15 }).add(scene.playIntro(), 0));
+  });
+}
 
 if (!reduced) {
   /* Hero scroll-out: "All" and "Inn" close the gap once the chip leaves, then the title blurs away */
@@ -165,7 +202,6 @@ for (const a of document.querySelectorAll('a[href^="#"]:not(.skip)')) {
   });
 }
 
-if (scene) ScrollTrigger.addEventListener('refresh', scene.layout);
 ScrollTrigger.refresh();
 
 /* Re-measure when the page height changes without a resize event (late font swap, a browser's own
@@ -181,5 +217,5 @@ new ResizeObserver(() => {
 }).observe(document.body);
 document.fonts.ready.then(() => ScrollTrigger.refresh());
 
-/* Arriving from another page with a hash (e.g. pokerhaende.html → ./#mitmachen): the scrollTo(0, 0) above undid the jump */
+/* Arriving from another page with a hash (e.g. pokerhaende.html → ./#mitmachen): centre the section like a click does */
 if (location.hash.length > 1) goTo(location.hash, true);
