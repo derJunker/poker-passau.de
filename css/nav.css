@@ -44,7 +44,7 @@
   background: var(--bg-0);
   transition: background 0.25s, color 0.25s, --p var(--roll-t) cubic-bezier(0.45, 0, 0.2, 1);
 }
-.nav ul a.pill { display: inline-block; }
+.nav ul a.pill { display: block; } /* not inline-block: with the overflow: hidden of .rolls its baseline would be its bottom edge */
 .nav a.pill:hover { background: var(--bg-h, var(--bg-1)); color: var(--fg-h, var(--fg-1)); }
 .nav a.pill:focus-visible,
 .menu-btn:focus-visible { border-radius: 999px; }

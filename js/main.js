@@ -22,7 +22,6 @@ await Promise.race([
 
 
 let lenis = null;
-let revealBranch = 'none';
 if (!reduced) {
   lenis = new Lenis({ lerp: 0.09, wheelMultiplier: 0.85 });
   lenis.on('scroll', ScrollTrigger.update);
@@ -112,14 +111,12 @@ if (!reduced) {
   const revealExit = { opacity: 0, filter: 'blur(12px)', y: -28, duration: 1, ease: 'power2.in', stagger: { amount: 0.25 } };
   gsap.matchMedia()
     .add('(max-width: 760px)', () => {
-      revealBranch = 'narrow';
       for (const { el, targets } of reveals) {
         gsap.fromTo(targets, revealHidden, { ...revealEnter, scrollTrigger: { trigger: el, start: 'top 92%', end: 'top 60%', scrub: true } });
         gsap.fromTo(targets, revealShown, { ...revealExit, immediateRender: false, scrollTrigger: { trigger: el, start: 'bottom 22%', end: 'bottom 6%', scrub: true } });
       }
     })
     .add('not all and (max-width: 760px)', () => {
-      revealBranch = 'wide';
       for (const { el, targets } of reveals) {
         gsap.timeline({ scrollTrigger: { trigger: el, start: 'top 92%', end: 'bottom 8%', scrub: true } })
           .fromTo(targets, revealHidden, revealEnter)
@@ -171,29 +168,18 @@ for (const a of document.querySelectorAll('a[href^="#"]:not(.skip)')) {
 if (scene) ScrollTrigger.addEventListener('refresh', scene.layout);
 ScrollTrigger.refresh();
 
+/* Re-measure when the page height changes without a resize event (late font swap, a browser's own
+   text zoom such as Vivaldi on iOS): stale trigger positions fire early, more so further down */
+let lastHeight = document.body.offsetHeight;
+let refreshTimer = 0;
+new ResizeObserver(() => {
+  const h = document.body.offsetHeight;
+  if (h === lastHeight) return;
+  lastHeight = h;
+  clearTimeout(refreshTimer);
+  refreshTimer = setTimeout(() => ScrollTrigger.refresh(), 150);
+}).observe(document.body);
+document.fonts.ready.then(() => ScrollTrigger.refresh());
+
 /* Arriving from another page with a hash (e.g. pokerhaende.html → ./#mitmachen): the scrollTo(0, 0) above undid the jump */
 if (location.hash.length > 1) goTo(location.hash, true);
-
-
-/* Temporary: ?debug shows viewport and trigger values, to diagnose the early text fade-out on one iPhone */
-if (new URLSearchParams(location.search).has('debug')) {
-  const box = document.createElement('pre');
-  box.style.cssText = 'position:fixed;left:8px;bottom:8px;z-index:99;margin:0;padding:6px 8px;font:11px/1.35 monospace;color:#fff;background:rgba(0,0,0,.8);border-radius:6px;pointer-events:none';
-  document.body.append(box);
-  const show = () => {
-    const vv = window.visualViewport;
-    const st = ScrollTrigger.getAll().filter((t) => t.trigger?.hasAttribute?.('data-reveal'));
-    const fmt = (t) => (t ? `${Math.round(t.start)}–${Math.round(t.end)}` : '-');
-    box.textContent = [
-      `inner ${innerWidth}×${innerHeight}  vv ${vv ? `${Math.round(vv.width)}×${Math.round(vv.height)} @${vv.scale.toFixed(2)}` : '-'}`,
-      `doc ${document.documentElement.clientWidth}×${document.documentElement.clientHeight}  dpr ${devicePixelRatio}`,
-      `branch ${revealBranch}  reduced ${reduced}  scrollY ${Math.round(scrollY)}`,
-      `reveal#1 ${fmt(st[0])}  #2 ${fmt(st[1])}`,
-      navigator.userAgent.slice(0, 120),
-    ].join('\n');
-  };
-  show();
-  window.addEventListener('scroll', show, { passive: true });
-  window.addEventListener('resize', show);
-  ScrollTrigger.addEventListener('refresh', show);
-}

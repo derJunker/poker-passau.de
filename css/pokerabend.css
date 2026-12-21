@@ -1,0 +1,137 @@
+[hidden] { display: none !important; }
+
+.abend { justify-content: center; padding-bottom: 12svh; }
+.abend .join-copy { width: 100%; max-width: 52rem; }
+.abend h2 { font-size: clamp(2.2rem, 4.5vw, 3.75rem); }
+
+/* Pokertisch von oben: schwarze Bande, goldene Linie, roter Filz */
+.abend-table {
+  position: relative;
+  --rail: clamp(0.9rem, 2vw, 1.4rem);
+  --round: clamp(3rem, 12vw, 9rem);
+  margin-top: clamp(2.5rem, 5vw, 3.5rem);
+  padding: var(--rail);
+  border-radius: var(--round);
+  background: linear-gradient(180deg, #2a2522, #100e0d);
+  /* Schatten in Seitenfarbe: nur auf den Plätzen sichtbar */
+  box-shadow: 0 0 1rem 0.2rem var(--bg);
+}
+/* Plätze: laufen per offset-path auf der Tischkante, --seat-out ist der sichtbare Anteil */
+.abend-seats { display: none; }
+@supports (offset-path: border-box) and (width: 1cqh) {
+  .abend-seats {
+    --seat-out: 55%;
+    display: block;
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    container-type: size;
+    pointer-events: none;
+  }
+  .abend-seats i {
+    position: absolute;
+    --r: min(var(--round), 50cqw, 50cqh);
+    /* Umfang des Tischs: Rechteck minus 8r an den Ecken plus Kreis 2πr */
+    --umfang: calc(200cqw + 200cqh - 1.717 * var(--r));
+    /* Normale Größe, bei vielen Plätzen kleiner, damit sie sich nicht überlappen */
+    width: min(clamp(3.25rem, 9vw, 6.5rem), 0.86 * var(--umfang) / var(--n));
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: rgb(255 118 16 / 0.05);
+    offset-path: border-box;
+    offset-anchor: 50% var(--seat-out);
+    /* Start in der Mitte der Oberkante, damit die Verteilung symmetrisch ist */
+    offset-distance: calc(50cqw - var(--r) + (var(--i) + 0.5) * 100% / var(--n));
+  }
+}
+.abend-felt {
+  padding: clamp(2rem, 4vw, 3rem) clamp(1.75rem, 6vw, 5rem);
+  border: 2px solid var(--gold);
+  border-radius: calc(var(--round) - var(--rail));
+  background: color-mix(in srgb, var(--red) 68%, #000);
+  box-shadow: inset 0 0.25rem 0.5rem rgba(0, 0, 0, 0.55);
+}
+.abend-felt ::selection { background: var(--bg); color: var(--ink); }
+
+.abend-info {
+  display: grid;
+  gap: 2rem;
+  text-align: center;
+  text-wrap: balance;
+}
+.abend-info dt {
+  font-size: 1.2rem;
+  font-weight: 700;
+  margin-bottom: 0.5rem;
+  text-decoration: underline;
+  text-decoration-thickness: 0.08em;
+  text-underline-offset: 0.25em;
+}
+.abend-datum {
+  font-size: clamp(1.6rem, 3.5vw, 2.4rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+.abend-zusagen {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  margin-top: 0.9rem;
+}
+.abend-zusagen b { font-weight: 800; }
+/* Platz freihalten, bis pokerabend.json geladen ist */
+.laedt .abend-zusagen,
+.laedt #abend-ics { visibility: hidden; }
+.abend-zusagen svg { flex: none; width: 1.15em; height: 1.15em; fill: currentColor; }
+
+.abend-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 2rem;
+  margin-top: 2.5rem;
+}
+.abend-actions .btn { margin-top: 0; --bg-1: var(--bg); --fg-1: var(--ink); }
+.abend-actions .btn.primary { --bg-0: var(--bg); --fg-0: var(--ink); --bg-1: var(--ink); --fg-1: var(--bg); }
+.abend-actions .roll-chip { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3CclipPath id='c'%3E%3Ccircle cx='16' cy='16' r='16'/%3E%3C/clipPath%3E%3Ccircle cx='16' cy='16' r='16' fill='%23141210'/%3E%3Cg fill='%23f1ebdf' clip-path='url(%23c)'%3E%3Crect x='28' y='14' width='5' height='4' transform='rotate(22.5 16 16)'/%3E%3Crect x='28' y='14' width='5' height='4' transform='rotate(67.5 16 16)'/%3E%3Crect x='28' y='14' width='5' height='4' transform='rotate(112.5 16 16)'/%3E%3Crect x='28' y='14' width='5' height='4' transform='rotate(157.5 16 16)'/%3E%3Crect x='28' y='14' width='5' height='4' transform='rotate(202.5 16 16)'/%3E%3Crect x='28' y='14' width='5' height='4' transform='rotate(247.5 16 16)'/%3E%3Crect x='28' y='14' width='5' height='4' transform='rotate(292.5 16 16)'/%3E%3Crect x='28' y='14' width='5' height='4' transform='rotate(337.5 16 16)'/%3E%3C/g%3E%3Ccircle cx='16' cy='16' r='10.7' fill='none' stroke='%23f1ebdf' stroke-width='.8'/%3E%3Ccircle cx='16' cy='16' r='9.6' fill='%232a2522'/%3E%3C/svg%3E"); }
+
+.abend-mehr { margin-top: clamp(3.5rem, 7vw, 5rem); }
+.abend-mehr h3 { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.35rem; }
+.abend-mehr p { color: var(--ink-2); }
+
+.foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2rem;
+  padding: 1.75rem var(--pad);
+  border-top: 1px solid var(--line);
+  font-size: 0.88rem;
+  color: var(--ink-2);
+}
+.foot nav { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.foot a { text-decoration: none; }
+.foot a:hover { color: var(--ink); }
+
+/* Breiter, flacher Tisch: links der Termin, rechts Ort und Buttons */
+@media (min-width: 1160px) {
+  .abend .join-copy { max-width: 68rem; }
+  .abend-table { --round: 999px; }
+  .abend-felt {
+    display: grid;
+    grid-template-columns: 1fr 28rem;
+    gap: 1.75rem 4rem;
+    padding-block: 3.75rem;
+  }
+  .abend-info { display: contents; }
+  .abend-when,
+  .abend-wo { text-align: center; text-wrap: balance; }
+  .abend-when { grid-row: 1 / span 2; align-self: center; }
+  .abend-wo { grid-column: 2; align-self: end; }
+  .abend-actions { grid-column: 2; align-self: start; gap: 1rem; margin-top: 0; }
+}
+
+@media (max-width: 760px) {
+  .abend-info { gap: 1.5rem; }
+}

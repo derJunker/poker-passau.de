@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Nächster Pokerabend · All-Inn Passau</title>
+  <meta name="description" content="Der nächste Pokerabend von All-Inn in Passau: entspannte Pokerrunde mit Spielgeld, kostenlos, Anfänger willkommen.">
+  <link rel="canonical" href="https://poker-passau.de/pokerabend">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:site_name" content="All-Inn Passau">
+  <meta property="og:title" content="Nächster Pokerabend · All-Inn Passau">
+  <meta property="og:description" content="Entspannte Pokerrunde in Passau, mit Spielgeld. Komm vorbei!">
+  <meta property="og:url" content="https://poker-passau.de/pokerabend">
+  <meta property="og:image" content="https://poker-passau.de/og-image.png">
+  <meta name="theme-color" content="#0b0a09">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="fonts/InterTight-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="css/style.css?v=20261222">
+  <link rel="stylesheet" href="css/nav.css?v=20261221">
+  <link rel="stylesheet" href="css/pokerabend.css?v=20261222">
+  <script src="js/pokerabend.js?v=20261222" defer></script>
+  <script src="js/nav.js?v=20261217" defer></script>
+  <noscript><style>.abend-platzhalter, .abend-zusagen, #abend-ics { display: none; }</style></noscript>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt springen</a>
+
+  <div class="bg" aria-hidden="true"></div>
+  <div class="grain" aria-hidden="true"></div>
+
+  <header class="nav">
+    <a class="brand" href="./" aria-label="All-Inn Passau, zur Startseite">
+      <img class="logo" src="favicon.svg" alt="" width="28" height="28">
+      <span>All-Inn Passau</span>
+    </a>
+    <nav aria-label="Hauptnavigation">
+      <a class="pill nav-out" href="./#mitmachen">Mitspielen</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menü öffnen"><span></span><span></span></button>
+      <ul id="menu">
+        <li class="desk"><a href="./#wir">Über uns</a></li>
+        <li class="desk"><a href="./#spielabende">Spielabende</a></li>
+        <li><a href="pokerhaende.html">Pokerhände</a></li>
+        <li><a class="pill" href="./#mitmachen">Mitspielen</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="inhalt" tabindex="-1">
+    <section class="join abend" aria-labelledby="titel">
+      <div class="join-copy front">
+        <h2 id="titel">Nächster Pokerabend</h2>
+        <p>Komm vorbei zu einer entspannten Pokerrunde mit Spielgeld!</p>
+
+        <div class="abend-table laedt" id="abend-table">
+          <div class="abend-seats" id="abend-seats" aria-hidden="true"></div>
+          <div class="abend-felt">
+            <dl class="abend-info">
+              <div class="abend-when">
+                <dt>Wann</dt>
+                <dd class="abend-datum" id="abend-wann"><span class="abend-platzhalter">&nbsp;<br>&nbsp;</span><noscript>Den Termin erfährst du in der WhatsApp-Gruppe.</noscript></dd>
+                <dd class="abend-zusagen" id="abend-zusagen">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="7" r="5"/><path d="M2.5 22c0-5 4.2-8 9.5-8s9.5 3 9.5 8z"/></svg>
+                  <span>&nbsp;</span>
+                </dd>
+              </div>
+              <div class="abend-wo">
+                <dt>Wo</dt>
+                <dd>Je nachdem, wie viele kommen. Der Ort wird in der WhatsApp-Gruppe angekündigt.</dd>
+              </div>
+            </dl>
+
+            <div class="abend-actions">
+              <a class="btn" id="abend-ics" href="#" download="pokerabend-all-inn.ics">In den Kalender <span aria-hidden="true">→</span></a>
+              <a class="btn primary" href="mailto:hallo@poker-passau.de?subject=Pokerabend" aria-label="Schreib uns: E-Mail an hallo@poker-passau.de">Schreib uns <span aria-hidden="true">→</span></a>
+            </div>
+          </div>
+        </div>
+
+        <section class="abend-mehr">
+          <h3>Noch nicht sicher?</h3>
+          <p>Auf der Hauptseite findest du mehr Infos über uns.</p>
+          <a class="btn ghost" href="./">Zur Hauptseite <span aria-hidden="true">→</span></a>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <span>All-Inn Passau</span>
+    <nav aria-label="Weitere Seiten">
+      <a href="./">Startseite</a>
+      <a href="pokerhaende.html">Pokerhände</a>
+      <a href="impressum.html">Impressum</a>
+      <a href="datenschutz.html">Datenschutz</a>
+    </nav>
+  </footer>
+</body>
+</html>
