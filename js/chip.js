@@ -45,16 +45,22 @@ export function drawSpade(g, x, y, s, color) {
   g.restore();
 }
 
-export function grain(g, w, h, amount) {
-  const img = g.getImageData(0, 0, w, h);
+// Random numbers are drawn once and reused from a random offset per row: Math.random() per pixel is slow at startup
+const NOISE = Float32Array.from({ length: 65536 }, () => Math.random() - 0.5);
+
+export function grain(g, w, h, amount, top = 0) {
+  const img = g.getImageData(0, top, w, h);
   const d = img.data;
-  for (let i = 0; i < d.length; i += 4) {
-    const n = (Math.random() - 0.5) * amount;
-    d[i] += n;
-    d[i + 1] += n;
-    d[i + 2] += n;
+  for (let y = 0, i = 0; y < h; y++) {
+    let k = Math.floor(Math.random() * NOISE.length);
+    for (let x = 0; x < w; x++, i += 4) {
+      const n = NOISE[k++ & 65535] * amount;
+      d[i] += n;
+      d[i + 1] += n;
+      d[i + 2] += n;
+    }
   }
-  g.putImageData(img, 0, 0);
+  g.putImageData(img, 0, top);
 }
 
 function canvas(w, h) {

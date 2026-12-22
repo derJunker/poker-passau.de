@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="de" class="js-loading">
+<html lang="de">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -47,7 +47,7 @@
   <meta name="theme-color" content="#0b0a09">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="fonts/InterTight-Variable-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261222">
+  <link rel="stylesheet" href="css/style.css?v=20261222b">
   <link rel="stylesheet" href="css/nav.css?v=20261221">
   <script src="js/nav.js?v=20261217" defer></script>
   <script type="importmap">
@@ -58,8 +58,8 @@
         "gsap": "./vendor/gsap/index.js",
         "gsap/": "./vendor/gsap/",
         "lenis": "./vendor/lenis/dist/lenis.mjs",
-        "./js/scene.js": "./js/scene.js?v=20261217",
-        "./js/chip.js": "./js/chip.js?v=20261217"
+        "./js/scene.js": "./js/scene.js?v=20261222",
+        "./js/chip.js": "./js/chip.js?v=20261222"
       }
     }
   </script>
@@ -70,14 +70,12 @@
   <link rel="modulepreload" href="vendor/gsap/Observer.js">
   <link rel="modulepreload" href="vendor/gsap/SplitText.js">
   <link rel="modulepreload" href="vendor/lenis/dist/lenis.mjs">
-  <link rel="modulepreload" href="js/scene.js?v=20261217" fetchpriority="low">
-  <link rel="modulepreload" href="js/chip.js?v=20261217" fetchpriority="low">
+  <link rel="modulepreload" href="js/scene.js?v=20261222" fetchpriority="low">
+  <link rel="modulepreload" href="js/chip.js?v=20261222" fetchpriority="low">
   <link rel="modulepreload" href="vendor/three/build/three.module.min.js" fetchpriority="low">
   <link rel="modulepreload" href="vendor/three/examples/jsm/environments/RoomEnvironment.js" fetchpriority="low">
-  <script type="module" src="js/main.js?v=20261222"></script>
+  <script type="module" src="js/main.js?v=20261222b"></script>
   <script>history.scrollRestoration = 'manual';</script>
-  <script>setTimeout(() => document.documentElement.classList.remove('js-loading'), 4000);</script>
-  <noscript><style>.js-loading [data-intro], .js-loading .hero-title { opacity: 1; }</style></noscript>
 </head>
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt springen</a>
@@ -132,6 +130,28 @@
         <span class="line name"><span class="w1">All</span><span class="dash">-</span><span class="w2">In<span class="extra-n">n</span></span></span>
         <span class="line city">Poker in Passau</span>
       </h1>
+      <script>
+        /* One span per letter for the CSS intro; --d is the letter's distance from the middle */
+        {
+          const chars = [];
+          const walker = document.createTreeWalker(document.getElementById('titel'), NodeFilter.SHOW_TEXT);
+          const texts = [];
+          while (walker.nextNode()) if (walker.currentNode.data.trim()) texts.push(walker.currentNode);
+          for (const text of texts) {
+            const extra = text.parentNode.className === 'extra-n';
+            text.replaceWith(...[...text.data].map((c) => {
+              if (c === ' ') return c;
+              const el = document.createElement('span');
+              el.className = 'char';
+              el.setAttribute('aria-hidden', 'true');
+              el.textContent = c;
+              if (!extra) chars.push(el);
+              return el;
+            }));
+          }
+          chars.forEach((el, i) => el.style.setProperty('--d', Math.abs(i - (chars.length - 1) / 2)));
+        }
+      </script>
       <div class="hero-foot front">
         <div class="scroll-hint" data-intro aria-hidden="true"><span>Scrollen</span><i></i></div>
         <p class="hero-next" data-intro><a href="#mitmachen" aria-label="In die WhatsApp-Gruppe: zum Abschnitt Mitspielen">In die WhatsApp-Gruppe <span aria-hidden="true">→</span></a></p>

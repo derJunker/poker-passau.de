@@ -13,6 +13,7 @@ const STACK = ['black', 'blue', 'green', 'ivory', 'black', 'blue'];
 const STACK_JITTER = [[0.02, -0.01], [-0.025, 0.015], [0.01, 0.025], [-0.015, -0.02], [0.03, 0.005], [-0.01, 0.01]];
 const STACK_SCALE = 0.62;
 const HOVER = 1.2;
+const STAGE_DELAY = 3000; // ms, the intro is over by then
 
 // overscroll at the bottom: chips drop onto side stacks next to the main one; [x, z, max chips]
 const SIDE_SLOTS = [[-1.42, 0.12, 5], [1.4, 0.22, 5], [-0.8, -1.24, 4], [0.88, -1.16, 4], [0.45, 1.25, 3]];
@@ -45,7 +46,8 @@ class Spring {
   }
 }
 
-function makeFeltTexture() {
+// a generator, like buildStage below: each yield ends one short slice of work
+function* makeFeltTexture() {
   const S = 1024;
   const c = document.createElement('canvas');
   c.width = c.height = S;
@@ -62,7 +64,10 @@ function makeFeltTexture() {
   g.beginPath();
   g.arc(S / 2, S / 2, S * 0.3, 0, TAU);
   g.stroke();
-  grain(g, S, S, 18);
+  for (let y = 0; y < S; y += 128) {
+    yield;
+    grain(g, S, 128, 18, y);
+  }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
   return t;
@@ -195,29 +200,56 @@ export function createScene(canvas, { reduced = false } = {}) {
   const stage = new THREE.Group();
   stage.rotation.x = STAGE_TILT;
   scene.add(stage);
-  const felt = new THREE.Mesh(
-    new THREE.PlaneGeometry(9, 9),
-    new THREE.MeshStandardMaterial({ map: makeFeltTexture(), transparent: true, depthWrite: false, roughness: 1, metalness: 0 }),
-  );
-  felt.rotation.x = -Math.PI / 2;
-  felt.receiveShadow = true;
-  stage.add(felt);
-
   const stackTextures = {};
-  STACK.forEach((color, i) => {
-    stackTextures[color] ??= makeChipTextures(color, 512, anisotropy);
-    const chip = createChip(stackTextures[color]);
-    chip.scale.setScalar(STACK_SCALE);
-    chip.position.set(STACK_JITTER[i][0], CHIP_H * STACK_SCALE * (i + 0.5), STACK_JITTER[i][1]);
-    chip.rotation.y = i * 2.39;
-    chip.traverse((o) => {
-      if (o.isMesh) {
-        o.castShadow = true;
-        o.receiveShadow = true;
-      }
-    });
-    stage.add(chip);
-  });
+
+  // The stage is far below the fold, so it is built in idle time after the intro (or once scrolling starts),
+  // and all at once if it comes into view before that (hash links)
+  function* buildStage() {
+    const felt = new THREE.Mesh(
+      new THREE.PlaneGeometry(9, 9),
+      new THREE.MeshStandardMaterial({ map: yield* makeFeltTexture(), transparent: true, depthWrite: false, roughness: 1, metalness: 0 }),
+    );
+    felt.rotation.x = -Math.PI / 2;
+    felt.receiveShadow = true;
+    stage.add(felt);
+
+    for (const [i, color] of STACK.entries()) {
+      yield;
+      stackTextures[color] ??= makeChipTextures(color, 512, anisotropy);
+      const chip = createChip(stackTextures[color]);
+      chip.scale.setScalar(STACK_SCALE);
+      chip.position.set(STACK_JITTER[i][0], CHIP_H * STACK_SCALE * (i + 0.5), STACK_JITTER[i][1]);
+      chip.rotation.y = i * 2.39;
+      chip.traverse((o) => {
+        if (o.isMesh) {
+          o.castShadow = true;
+          o.receiveShadow = true;
+        }
+      });
+      stage.add(chip);
+    }
+  }
+  const stageBuild = buildStage();
+  const whenIdle = window.requestIdleCallback
+    ? (fn) => window.requestIdleCallback(fn, { timeout: 200 })
+    : (fn) => setTimeout(fn, 16); // Safari
+  let stageStarted = false;
+  let stageBuilt = false;
+  function stepStage() {
+    if (stageBuilt) return;
+    stageBuilt = stageBuild.next().done;
+    whenIdle(stepStage);
+  }
+  function startStage() {
+    if (stageStarted) return;
+    stageStarted = true;
+    whenIdle(stepStage);
+  }
+  function finishStage() {
+    while (!stageBuilt) stageBuilt = stageBuild.next().done;
+  }
+  setTimeout(startStage, STAGE_DELAY);
+
   const side = { chips: [], counts: SIDE_SLOTS.map(() => 0), placed: 0, acc: 0, last: 0, bottom: false };
 
   function sideChip(i) {
@@ -451,6 +483,8 @@ export function createScene(canvas, { reduced = false } = {}) {
     // stage follows its DOM anchor like page content
     const padViewportY = padDocY - scroll;
     const stageVisible = padViewportY < view.h * 1.8;
+    if (stageVisible) finishStage();
+    else if (scroll > 0) startStage();
     stage.visible = stageVisible;
     renderer.shadowMap.autoUpdate = stageVisible;
     stage.position.set(0, toWorldY(padViewportY) - STAGE_DROP * view.m, 0);

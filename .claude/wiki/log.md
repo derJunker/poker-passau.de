@@ -45,3 +45,9 @@ Without a date (or if the config fails to load) the table shows 8 seats instead 
 
 ## [2026-12-22] change | Minified three.js, title before chip
 three.js is now one minified bundle (the unminified files are gone). The hero title no longer waits for three.js; on slow connections the chip drops in after the title.
+
+## [2026-12-22] change | Title intro in CSS
+The hero title animates in CSS from the first paint instead of GSAP after the scene, because Lighthouse measured it as a 10 s LCP. `js-loading` and its 4 s fallback are gone.
+
+## [2026-12-22] change | Less startup work in the 3D scene
+Felt and stack are built in idle time after the intro; `grain()` reuses a table of random numbers.

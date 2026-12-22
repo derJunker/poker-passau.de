@@ -23,14 +23,14 @@ GitHub Pages from `main` with the default Jekyll build (there is no `.nojekyll`)
 Tokens (`--bg`, `--ink`, `--red` ...) are duplicated in the three base bundles. Change all of them together.
 
 ## Home page pipeline (`index.html`)
-1. `html.js-loading` hides the hero until `main.js` starts. An inline 4 s timeout removes it as a fallback, and `<noscript>` shows everything.
-2. `main.js` waits for the fonts (max 2.5 s), starts Lenis smooth scroll (not with reduced motion) and gives `scene.js` (loaded with a dynamic `import()`) 300 ms more to arrive. If the scene fails to load or WebGL fails, the canvas is removed and the page still works.
-3. Intro timeline (starts after three rendered frames, so the shader and texture stall does not eat it): the chip drops in (`scene.playIntro()`), the title letters unblur, then the extra "n" slides in. If the scene is late, the title plays alone first and the scene is built after it, because building it blocks the main thread and would make the title stutter.
+1. The title intro is pure CSS (`style.css`, `char-in`/`river-in`/`foot-in`): an inline script after the `h1` wraps each letter in `.char`, and the letters unblur from the first paint, then the extra "n" slides in. It must not wait for JS: the title is the LCP element, and hiding it until GSAP and three.js were ready made the LCP many seconds late. Without JS the title is simply visible.
+2. `main.js` waits for the fonts (max 2.5 s) and starts Lenis smooth scroll (not with reduced motion). `scene.js` is loaded with a dynamic `import()`; if it or WebGL fails, the canvas is removed and the page still works.
+3. The chip drops in (`scene.playIntro()`) whenever the scene is ready, after three rendered frames, so the shader and texture stall does not eat the animation.
 4. ScrollTrigger: the hero closes the "All - Inn" gap (`--close`) and blurs out; `[data-reveal]` blocks blur in, hold and blur out (separate mobile variant under 760px); the marquee rows drift; `.join h2` and `[data-final]` reveal once, time-based.
-5. `scene.js` positions the chip per section and stacks extra chips on overscroll at the bottom. Elements marked `[data-dof]` get a CSS blur that follows the chip's depth.
+5. `scene.js` positions the chip per section and stacks extra chips on overscroll at the bottom. The felt and stack are built in small idle slices 3 s after the scene (or on first scroll), and all at once if they come into view earlier, to keep startup work low. Elements marked `[data-dof]` get a CSS blur that follows the chip's depth.
 6. Anchor links scroll through `goTo()`, which centres tall sections and moves focus. Hash links from other pages (`./#mitmachen`) are honoured after load.
 
-The whole module graph is listed as `<link rel="modulepreload">` in `index.html`, so it downloads in parallel instead of one import level at a time. The links must stay after the importmap (older browsers ignore an importmap that follows a module preload) and their URLs must match the resolved imports exactly, including `?v=`, or the file loads twice. three.js, `scene.js` and `chip.js` have `fetchpriority="low"` so GSAP, which the title needs, comes first.
+The whole module graph is listed as `<link rel="modulepreload">` in `index.html`, so it downloads in parallel instead of one import level at a time. The links must stay after the importmap (older browsers ignore an importmap that follows a module preload) and their URLs must match the resolved imports exactly, including `?v=`, or the file loads twice. three.js, `scene.js` and `chip.js` have `fetchpriority="low"` so GSAP, which the scroll effects need, comes first.
 
 Layering: `.bg` (z -1) < `.back` (1) < `#gl` canvas (2) < `.front` (3) < `.grain` (4) < nav (10). Sections must not get transform/filter/opacity, or the layers stop interleaving with the canvas.
 
